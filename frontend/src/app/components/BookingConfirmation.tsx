@@ -91,7 +91,7 @@ export function BookingConfirmation() {
       if (file) formDataObj.append("comprobante", file);
 
       let API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://glamping-los-bosques-final1-9asb.onrender.com';
-      if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1" && API_BASE_URL.includes("localhost")) {
+      if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1" && API_BASE_URL.includes("localhost") || API_BASE_URL.includes("backend-landing-x76z")) {
         API_BASE_URL = "https://glamping-los-bosques-final1-9asb.onrender.com";
       }
       const response = await fetch(`${API_BASE_URL}/api/reservations/${reservaId || 1}/payment`, {
