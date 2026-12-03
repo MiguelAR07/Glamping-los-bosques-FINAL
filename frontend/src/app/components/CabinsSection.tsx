@@ -27,14 +27,8 @@ const FeatureIcon = ({ feature }: { feature: string }) => {
   return <Icon className="w-5 h-5 text-emerald-600 flex-shrink-0" />;
 };
 
-// Plan más económico según las tarifas de respaldo (si el servidor no responde)
-const cheapestPlan = (cabin: any): number => {
-  const precios = Object.values(cabin.plans || {}).map(Number).filter((n) => n > 0);
-  return precios.length ? Math.min(...precios) : 0;
-};
-
 // 2. Componente de tarjeta de Cabaña extraído para mejor legibilidad
-const CabinCard = ({ cabin, index, fromPrice }: { cabin: any, index: number, fromPrice?: number }) => {
+const CabinCard = ({ cabin, index, weekendPrice }: { cabin: any, index: number, weekendPrice?: number }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
@@ -152,9 +146,9 @@ const CabinCard = ({ cabin, index, fromPrice }: { cabin: any, index: number, fro
         <div className="mt-auto pt-6 border-t border-stone-100">
           <div className="flex items-end justify-between mb-6">
             <div>
-              <span className="block text-xs text-stone-500 font-medium mb-1">Desde</span>
+              <span className="block text-xs text-stone-500 font-medium mb-1">Noche fin de semana / festivo</span>
               <span className="text-2xl font-bold text-emerald-700">
-                ${formatCOP(fromPrice || cheapestPlan(cabin) || cabin.precio_noche || 0)}
+                ${formatCOP(weekendPrice || cabin.plans?.weekend || cabin.precio_noche || 0)}
               </span>
             </div>
           </div>
@@ -174,31 +168,23 @@ export function CabinsSection() {
   const [cabins, setCabins] = useState<Cabin[]>(CABINS as any);
   const [isLoading] = useState(false);
   const cabinsScrollRef = useRef<HTMLDivElement>(null);
-  // "Desde": precio del plan más económico de cada cabaña, tomado de los paquetes de la BD
-  const [fromPrices, setFromPrices] = useState<Record<string, number>>({});
+  // Precio del plan "Fin de Semana / Festivo" (tipo 4) por cabaña, tomado de los paquetes de la BD
+  const [weekendPrices, setWeekendPrices] = useState<Record<string, number>>({});
 
   useEffect(() => {
     getPackages()
       .then((pkgs) => {
-        // 1) Por cabaña y plan, el paquete vigente (misma regla que la reserva:
-        //    preferir precio fijado en el panel y, entre ellos, el más reciente)
         const best: Record<string, any> = {};
         for (const p of pkgs as any[]) {
-          if (!(Number(p.precio) > 0)) continue;
-          const key = `${p.cabana_id}|${p.tipo_id}`;
-          const cur = best[key];
+          if (String(p.tipo_id) !== "4" || !(Number(p.precio) > 0)) continue;
+          const cur = best[p.cabana_id];
+          // Misma regla que la reserva: preferir precio explícito y, entre ellos, el más reciente
           if (!cur || (p.hasExplicitPrice && !cur.hasExplicitPrice) ||
               (p.hasExplicitPrice === cur.hasExplicitPrice && Number(p.id) > Number(cur.id))) {
-            best[key] = p;
+            best[p.cabana_id] = p;
           }
         }
-        // 2) Por cabaña, el más barato de esos planes
-        const min: Record<string, number> = {};
-        for (const p of Object.values(best)) {
-          const precio = Number(p.precio);
-          if (!(p.cabana_id in min) || precio < min[p.cabana_id]) min[p.cabana_id] = precio;
-        }
-        setFromPrices(min);
+        setWeekendPrices(Object.fromEntries(Object.entries(best).map(([k, v]) => [k, Number(v.precio)])));
       })
       .catch((err) => console.error("Error cargando precios de paquetes:", err));
   }, []);
@@ -295,7 +281,7 @@ export function CabinsSection() {
             ) : (
               cabins.map((cabin, index) => (
                 <div key={cabin.id} className="snap-center shrink-0 w-[85vw] sm:w-[340px] md:w-full flex h-full">
-                  <CabinCard cabin={cabin} index={index} fromPrice={fromPrices[String(cabin.id)]} />
+                  <CabinCard cabin={cabin} index={index} weekendPrice={weekendPrices[String(cabin.id)]} />
                 </div>
               ))
             )}
