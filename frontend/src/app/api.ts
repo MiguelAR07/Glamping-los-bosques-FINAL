@@ -114,17 +114,19 @@ export async function getPackages(): Promise<Package[]> {
   const packages = await fetchFromApi<any>("packages");
 
   return packages.map((packages) => ({
-    id: String(packages.paquete_id),
+    // El backend envía "id" y "dias" (vista_paquetes); los otros nombres quedan por compatibilidad
+    id: String(packages.id ?? packages.paquete_id),
 
     cabana_id: String(packages.cabana_id),
 
-    dias_estadia: packages.dias_estadia,
+    dias_estadia: packages.dias_estadia ?? packages.dias,
 
     descripcion: packages.descripcion,
 
     precio: Number(packages.precio || packages.precio_promocional || 0),
     
-    hasExplicitPrice: Number(packages.precio_promocional_raw || 0) > 0,
+    // Precio fijado a mano en el panel (los paquetes creados por reservas traen 0)
+    hasExplicitPrice: Number(packages.precio_promocional_raw ?? packages.precio_promocional ?? 0) > 0,
     
     tipo_id: String(packages.tipo_id),
   }));
