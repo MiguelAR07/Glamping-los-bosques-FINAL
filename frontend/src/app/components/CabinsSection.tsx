@@ -1,4 +1,4 @@
-import { prefetchCabinsPromise } from "../api";
+import { prefetchCabinsPromise, getPackages } from "../api";
 import { CABINS } from "../data";
 import { Cabin, formatCOP } from "../types";
 import { Trees, Wifi, Tv, Coffee, Flame, CheckCircle2, Car, Utensils, ChevronLeft, ChevronRight } from "lucide-react";
@@ -28,7 +28,7 @@ const FeatureIcon = ({ feature }: { feature: string }) => {
 };
 
 // 2. Componente de tarjeta de Cabaña extraído para mejor legibilidad
-const CabinCard = ({ cabin, index }: { cabin: any, index: number }) => {
+const CabinCard = ({ cabin, index, weekendPrice }: { cabin: any, index: number, weekendPrice?: number }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
@@ -146,9 +146,9 @@ const CabinCard = ({ cabin, index }: { cabin: any, index: number }) => {
         <div className="mt-auto pt-6 border-t border-stone-100">
           <div className="flex items-end justify-between mb-6">
             <div>
-              <span className="block text-xs text-stone-500 font-medium mb-1">Desde</span>
+              <span className="block text-xs text-stone-500 font-medium mb-1">Noche fin de semana / festivo</span>
               <span className="text-2xl font-bold text-emerald-700">
-                ${formatCOP(cabin.precio_noche || cabin.plans?.occasional || 0)}
+                ${formatCOP(weekendPrice || cabin.plans?.weekend || cabin.precio_noche || 0)}
               </span>
             </div>
           </div>
@@ -168,6 +168,26 @@ export function CabinsSection() {
   const [cabins, setCabins] = useState<Cabin[]>(CABINS as any);
   const [isLoading] = useState(false);
   const cabinsScrollRef = useRef<HTMLDivElement>(null);
+  // Precio del plan "Fin de Semana / Festivo" (tipo 4) por cabaña, tomado de los paquetes de la BD
+  const [weekendPrices, setWeekendPrices] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    getPackages()
+      .then((pkgs) => {
+        const best: Record<string, any> = {};
+        for (const p of pkgs as any[]) {
+          if (String(p.tipo_id) !== "4" || !(Number(p.precio) > 0)) continue;
+          const cur = best[p.cabana_id];
+          // Misma regla que la reserva: preferir precio explícito y, entre ellos, el más reciente
+          if (!cur || (p.hasExplicitPrice && !cur.hasExplicitPrice) ||
+              (p.hasExplicitPrice === cur.hasExplicitPrice && Number(p.id) > Number(cur.id))) {
+            best[p.cabana_id] = p;
+          }
+        }
+        setWeekendPrices(Object.fromEntries(Object.entries(best).map(([k, v]) => [k, Number(v.precio)])));
+      })
+      .catch((err) => console.error("Error cargando precios de paquetes:", err));
+  }, []);
 
   useEffect(() => {
     async function loadCabins() {
@@ -261,7 +281,7 @@ export function CabinsSection() {
             ) : (
               cabins.map((cabin, index) => (
                 <div key={cabin.id} className="snap-center shrink-0 w-[85vw] sm:w-[340px] md:w-full flex h-full">
-                  <CabinCard cabin={cabin} index={index} />
+                  <CabinCard cabin={cabin} index={index} weekendPrice={weekendPrices[String(cabin.id)]} />
                 </div>
               ))
             )}

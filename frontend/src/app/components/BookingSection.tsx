@@ -205,7 +205,10 @@ export function BookingSection() {
   const basePrice = selectedPlanObj?.isPromo 
     ? Number(selectedPlanObj.precio_promocional) 
     : (matchingPackage && Number(matchingPackage.precio) > 0 
-        ? Number(matchingPackage.precio) / Math.max(1, matchingPackage.dias_estadia || 1) 
+        // precio_promocional ya es la tarifa por noche; solo el auto-calculado viene multiplicado por los días
+        ? (matchingPackage.hasExplicitPrice
+            ? Number(matchingPackage.precio)
+            : Number(matchingPackage.precio) / Math.max(1, matchingPackage.dias_estadia || 1))
         : (selectedCabin?.precio_noche || 0));
 
   // Filtrar cabañas basado en la promoción seleccionada

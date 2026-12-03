@@ -7,6 +7,7 @@ export type Cabin = {
   precio_noche: number;
   plans: {
     occasional: number,
+    occasional_weekend?: number,
     week: number,
     weekend: number,
     sun_day: number

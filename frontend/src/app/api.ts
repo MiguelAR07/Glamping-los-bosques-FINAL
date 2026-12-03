@@ -1,4 +1,7 @@
 import { Cabin, Package, Product, Service, Reservation, BookingPayload, PlanType } from './types'
+import { CABINS } from './data'
+
+const normalizeName = (str: string) => str.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
 let baseEnv = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || "https://glamping-los-bosques-final1-9asb.onrender.com";
 if (baseEnv.includes("backend-landing-x76z") || (typeof window !== "undefined" && window.location.hostname !== "localhost" && baseEnv.includes("localhost"))) {
@@ -75,12 +78,8 @@ export async function getCabinsFull(): Promise<Cabin[]> {
         img_url: allCabinImages,
         features: extractedFeatures,
         precio_noche: precioBase,
-        plans: {
-          occasional: precioBase > 0 ? (precioBase === 280000 ? 160000 : precioBase === 260000 ? 160000 : 150000) : 150000,
-          week: precioBase > 0 ? precioBase : 250000,
-          weekend: precioBase > 0 ? (precioBase === 280000 ? 350000 : precioBase === 260000 ? 350000 : 290000) : 290000,
-          sun_day: precioBase > 0 ? (precioBase === 280000 ? 220000 : precioBase === 260000 ? 220000 : 180000) : 180000,
-        },
+        // Tarifas de referencia por cabaña (las de la reserva salen de /packages)
+        plans: (CABINS.find(c => normalizeName(c.name) === normalizeName(cabin.nombre || ""))?.plans) || CABINS[CABINS.length - 1].plans,
         maxGuests: Number(cabin.capacidad || cabin.capacidad_personas || 2),
         additionalPersonPrice: 70000,
       };

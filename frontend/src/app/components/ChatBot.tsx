@@ -29,7 +29,32 @@ const getFAQResponse = (text: string, cuentasBancarias: any[] = []): string => {
     return `🐶 **Mascotas (Pet Friendly):**\n\nSí, se permiten mascotas con un costo adicional de **$50.000** por estadía.`;
   }
   if (normalized === '3') {
-    return `💸 **Precios y Planes por Cabaña:**\n\nManejamos diferentes planes según la cabaña que elijas:\n\n🏡 **Cabañas Palmas y Bambú** (Capacidad máx. 4 y 3 personas respectivamente):\n• **Plan Ocasional** (6 horas): **$160.000 COP**\n• **Plan Día de Sol** (Pasadía 10:00 AM - 5:00 PM): **$220.000 COP**\n• **Plan Hospedaje Semana** (Lunes a Jueves, por noche): **$280.000 COP**\n• **Plan Hospedaje Fin de Semana** (Viernes a Domingo / Festivos, por noche): **$350.000 COP**\n*(Tarifa base para 2 personas. Persona adicional: $70.000 COP por noche)*\n\n🏡 **Cabaña Roble** (Exclusiva para parejas - Capacidad máx. 2 personas):\n• **Plan Ocasional** (6 horas): **$150.000 COP**\n• **Plan Día de Sol** (Pasadía 10:00 AM - 5:00 PM): **$180.000 COP**\n• **Plan Hospedaje Semana** (Lunes a Jueves, por noche): **$250.000 COP**\n• **Plan Hospedaje Fin de Semana** (Viernes a Domingo / Festivos, por noche): **$290.000 COP**\n\n*Nota: Todos los hospedajes y días de sol incluyen el acceso al jacuzzi privado y las comodidades descritas en cada cabaña.*`;
+    return `💸 **Precios y Planes por Cabaña:**
+
+🏡 **Cabaña Palmas** (Capacidad máx. 4 personas):
+• **Plan Ocasional** (6 horas): **$180.000 COP**
+• **Plan Ocasional Fin de Semana**: **$200.000 COP**
+• **Plan Día de Sol** (Pasadía 10:00 AM - 5:00 PM): **$290.000 COP**
+• **Plan Hospedaje Semana** (Lunes a Jueves, por noche): **$290.000 COP**
+• **Plan Hospedaje Fin de Semana** (Viernes a Domingo / Festivos, por noche): **$350.000 COP**
+
+🏡 **Cabaña Bambú** (Capacidad máx. 3 personas):
+• **Plan Ocasional** (6 horas): **$180.000 COP**
+• **Plan Ocasional Fin de Semana**: **$200.000 COP**
+• **Plan Día de Sol** (Pasadía 10:00 AM - 5:00 PM): **$260.000 COP**
+• **Plan Hospedaje Semana** (Lunes a Jueves, por noche): **$260.000 COP**
+• **Plan Hospedaje Fin de Semana** (Viernes a Domingo / Festivos, por noche): **$320.000 COP**
+
+*(Palmas y Bambú: tarifa base para 2 personas. Persona adicional: $70.000 COP)*
+
+🏡 **Cabaña Roble** (Exclusiva para parejas - Capacidad máx. 2 personas):
+• **Plan Ocasional** (6 horas): **$180.000 COP**
+• **Plan Ocasional Fin de Semana**: **$200.000 COP**
+• **Plan Día de Sol** (Pasadía 10:00 AM - 5:00 PM): **$260.000 COP**
+• **Plan Hospedaje Semana** (Lunes a Jueves, por noche): **$260.000 COP**
+• **Plan Hospedaje Fin de Semana** (Viernes a Domingo / Festivos, por noche): **$290.000 COP**
+
+*Nota: Todos los hospedajes y días de sol incluyen el acceso al jacuzzi privado y las comodidades descritas en cada cabaña.*`;
   }
   if (normalized === '4') {
     let metodosTexto = "";

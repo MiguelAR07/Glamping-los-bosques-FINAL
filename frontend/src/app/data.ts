@@ -16,11 +16,13 @@ export const CABINS = [
       "/cabins/palmas/6.webp"
     ],
     features: ["Jacuzzi privado", "Nevera mini bar", "TV con TDT", "Wifi", "BBQ", "Maya catamaran", "Parqueadero", "Zona de fogata", "Zona verde"],
+    precio_noche: 280000,
     plans: {
-      occasional: 160000,
-      week: 280000,
+      occasional: 180000,
+      occasional_weekend: 200000,
+      week: 290000,
       weekend: 350000,
-      sun_day: 220000
+      sun_day: 290000
     },
     maxGuests: 4,
     additionalPersonPrice: 70000
@@ -38,11 +40,13 @@ export const CABINS = [
       "/cabins/bambu/6.webp"
     ],
     features: ["Jacuzzi privado", "Nevera mini bar", "TV con TDT", "Wifi", "BBQ", "Parqueadero", "Zona de fogata", "Zona verde"],
+    precio_noche: 260000,
     plans: {
-      occasional: 160000,
-      week: 280000,
-      weekend: 350000,
-      sun_day: 220000
+      occasional: 180000,
+      occasional_weekend: 200000,
+      week: 260000,
+      weekend: 320000,
+      sun_day: 260000
     },
     maxGuests: 3,
     additionalPersonPrice: 70000
@@ -60,11 +64,13 @@ export const CABINS = [
       "/cabins/roble/6.webp"
     ],
     features: ["Jacuzzi privado", "Nevera mini bar", "TV con TDT", "Wifi", "BBQ", "Parqueadero", "Pozo de fuego", "Zona verde"],
+    precio_noche: 230000,
     plans: {
-      occasional: 150000,
-      week: 250000,
+      occasional: 180000,
+      occasional_weekend: 200000,
+      week: 260000,
       weekend: 290000,
-      sun_day: 180000
+      sun_day: 260000
     },
     maxGuests: 2,
     additionalPersonPrice: 0
